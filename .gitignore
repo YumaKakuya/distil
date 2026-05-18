@@ -1,0 +1,49 @@
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool, specifically when used with LiteIDE
+*.out
+
+# Dependency directories (remove the comment below to include it)
+vendor/
+
+# Go workspace file
+go.work
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+/dist/
+/build/
+/bin/
+/distil
+
+# Local config and caches
+.distil.yml
+.distil-maven-cache.json
+
+# Public repo safety: keep local operator files out of commits
+[Cc][Ll][Aa][Uu][Dd][Ee].md
+[Aa][Gg][Ee][Nn][Tt][Ss].md
+[Ll][Ee][Ss][Ss][Oo][Nn][Ss].md
+[Cc][Tt][Oo]/
+briefs/
+docs/spec/
+docs/proposal/
+docs/audits/
