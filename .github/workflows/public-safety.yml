@@ -128,7 +128,7 @@ jobs:
 
       - name: Install gitleaks
         shell: bash
-        run: go install github.com/gitleaks/gitleaks/v8@latest
+        run: go install github.com/zricethezav/gitleaks/v8@latest
 
       - name: Run gitleaks
         shell: bash
