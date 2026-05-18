@@ -132,4 +132,5 @@ jobs:
 
       - name: Run gitleaks
         shell: bash
-        run: "$(go env GOPATH)/bin/gitleaks" detect --no-git --redact --verbose
+        run: |
+          "$(go env GOPATH)/bin/gitleaks" detect --no-git --redact --verbose
