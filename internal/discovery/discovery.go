@@ -78,6 +78,10 @@ func findJavaFilesGit(root string) ([]string, error) {
 		if line == "" {
 			continue
 		}
+		if isExcludedInfraPath(line) {
+			continue
+		}
+
 		// ls-files output is relative to git root.
 		absPath := filepath.Join(gitRoot, line)
 		// Keep only files under target root (avoids picking up
@@ -91,11 +95,27 @@ func findJavaFilesGit(root string) ([]string, error) {
 	return files, nil
 }
 
+func isExcludedInfraPath(path string) bool {
+	parts := strings.FieldsFunc(filepath.Clean(path), func(r rune) bool {
+		return r == '/' || r == filepath.Separator
+	})
+	for i, part := range parts {
+		if part == "vendor" || part == "node_modules" || part == ".git" || part == ".mvn" || part == ".gradle" {
+			return true
+		}
+		if part == "wrapper" && i > 0 && parts[i-1] == "gradle" {
+			return true
+		}
+	}
+	return false
+}
+
 // findJavaFilesWalk is the recursive filesystem walk fallback.
 // It skips vendor/, node_modules/, .git/, .mvn/, .gradle/,
 // and gradle/wrapper/ (build-wrapper/infrastructure directories).
 func findJavaFilesWalk(root string) ([]string, error) {
 	var files []string
+	rootParent := filepath.Dir(filepath.Clean(root))
 
 	err := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
 		if err != nil {
@@ -103,13 +123,11 @@ func findJavaFilesWalk(root string) ([]string, error) {
 		}
 
 		if info.IsDir() {
-			name := info.Name()
-			// Skip common non-source and build-wrapper/infrastructure directories
-			if name == "vendor" || name == "node_modules" || name == ".git" || name == ".mvn" || name == ".gradle" {
-				return filepath.SkipDir
+			relPath, err := filepath.Rel(rootParent, path)
+			if err != nil {
+				return err
 			}
-			// Skip gradle/wrapper build wrapper infrastructure
-			if name == "wrapper" && filepath.Base(filepath.Dir(path)) == "gradle" {
+			if isExcludedInfraPath(relPath) {
 				return filepath.SkipDir
 			}
 			return nil
